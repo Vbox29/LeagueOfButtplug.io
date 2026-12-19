@@ -1,0 +1,5 @@
+node_modules/
+dist/
+config.json
+src/ui-embed.json
+build/.work/

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>League Of Buttplug</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="/assets/icon.png">
+<link rel="manifest" href="/manifest.json">
+</head>
+<body>
+<nav class="menubar">
+  <button id="mStart">Start</button>
+  <button id="mStop">Stop</button>
+  <button id="mSettings">Settings</button>
+  <div class="dropdown">
+    <button id="mExtras">Extras ▾</button>
+    <div class="dropmenu" id="extrasMenu">
+      <label><input type="checkbox" id="simToggle"> Simulation mode</label>
+      <button id="mRescan">Scan for toys</button>
+      <button id="mTestAll">Test every trigger</button>
+    </div>
+  </div>
+  <button id="mAbout">About</button>
+  <span class="spacer"></span>
+  <span id="runBadge" class="badge">Stopped</span>
+</nav>
+
+<section class="champ">
+  <img src="/assets/icon.png" alt="" class="avatar">
+  <div class="champinfo">
+    <div id="champName" class="champname">Waiting for a game</div>
+    <div class="hpbar"><div id="hpFill"></div></div>
+  </div>
+  <div id="heart" class="heart" title="Low health heartbeat">♥</div>
+</section>
+
+<section class="panel grow">
+  <div class="thead trig"><span></span><span>Trigger</span><span>Effect</span><span></span></div>
+  <div id="triggers" class="tbody"></div>
+  <div id="editor" class="editor hidden">
+    <div class="edtitle"><span id="edName"></span><button id="edClose" class="link">close</button></div>
+    <div class="field"><label id="edAmountLabel">Strength</label><input type="range" id="edAmount" min="0" max="1" step="0.05"><span id="edAmountVal" class="num"></span></div>
+    <div class="field"><label>Duration</label><input type="range" id="edDuration" min="0.25" max="15" step="0.25"><span id="edDurationVal" class="num"></span></div>
+    <div class="field" id="edPatternRow"><label>Pattern</label><select id="edPattern"></select><span></span></div>
+    <div class="field hidden" id="edMinRow"><label>Ignore hits under</label><input type="range" id="edMin" min="0" max="0.2" step="0.005"><span id="edMinVal" class="num"></span></div>
+    <div class="field hidden" id="edThreshRow"><label>Below HP</label><input type="range" id="edThresh" min="0.05" max="0.6" step="0.05"><span id="edThreshVal" class="num"></span></div>
+    <canvas id="edPreview" height="36"></canvas>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="thead dev"><span>Device</span><span>Status</span></div>
+  <div id="devices" class="tbody short"></div>
+</section>
+
+<section class="meter">
+  <div class="meterhead"><span>Intensity</span><span id="levelNum">0%</span></div>
+  <canvas id="graph" height="70"></canvas>
+</section>
+
+<footer class="statusbar">
+  <span id="sRun">Stopped</span>
+  <span id="sLeague">League: not running</span>
+  <span id="sIntiface">Intiface: …</span>
+</footer>
+
+<div id="settings" class="overlay hidden">
+  <div class="dialog">
+    <h2>Settings</h2>
+    <div class="field"><label>Base intensity</label><input type="range" data-k="baseIntensity" min="0" max="1" step="0.01"><span class="num"></span></div>
+    <small>Always on while a game is running.</small>
+    <div class="field"><label>Max intensity</label><input type="range" data-k="maxIntensity" min="0.05" max="1" step="0.01"><span class="num"></span></div>
+    <small>Nothing sent to your toy goes above this.</small>
+    <h3>Motions to use</h3>
+    <div class="checks">
+      <label><input type="checkbox" data-k="useVibrate"> Vibrate</label>
+      <label><input type="checkbox" data-k="useRotate"> Rotate</label>
+      <label><input type="checkbox" data-k="useOscillate"> Oscillate</label>
+    </div>
+    <h3>Connection</h3>
+    <div class="field wide"><label>Intiface Central address</label><input type="text" data-k="intifaceUrl"></div>
+    <div class="checks"><label><input type="checkbox" data-k="autoStart"> Start automatically when the app opens</label></div>
+    <small id="cfgPath"></small>
+    <div class="buttons"><button id="resetDefaults" class="ghost">Reset to defaults</button><button id="settingsClose">Done</button></div>
+  </div>
+</div>
+
+<div id="about" class="overlay hidden">
+  <div class="dialog center">
+    <img src="/assets/icon.png" alt="" class="bigicon">
+    <h2>League Of Buttplug</h2>
+    <p id="aboutVersion" class="muted"></p>
+    <p>Makes any <a href="https://buttplug.io" data-ext>Buttplug.io</a> toy react to what happens to you in League of Legends.</p>
+    <p class="muted">Game data comes from Riot's official Live Client Data API. Toys are driven through <a href="https://intiface.com/central/" data-ext>Intiface Central</a>. Inspired by <a href="https://codeberg.org/pharmercy/OverStim" data-ext>OverStim</a>.</p>
+    <p class="muted">Free software under the GNU AGPL v3 or later. <a href="https://github.com/Vbox29/LeagueOfButtplug.io" data-ext>Source code</a>. Not endorsed by Riot Games.</p>
+    <div class="buttons"><button id="aboutClose">Close</button></div>
+  </div>
+</div>
+
+<script src="lob.js"></script>
+<script src="renderer.js"></script>
+</body>
+</html>

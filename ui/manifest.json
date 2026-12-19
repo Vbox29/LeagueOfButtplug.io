@@ -1,0 +1,9 @@
+{
+  "name": "League Of Buttplug",
+  "short_name": "League Of Buttplug",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#010a13",
+  "theme_color": "#010a13",
+  "icons": [{ "src": "/assets/icon.png", "sizes": "128x128", "type": "image/png" }]
+}

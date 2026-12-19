@@ -1,0 +1,39 @@
+{
+  "name": "league-of-buttplug",
+  "productName": "League Of Buttplug",
+  "version": "3.1.1",
+  "description": "Makes any Buttplug.io / Intiface Central toy react to League of Legends.",
+  "main": "src/app.js",
+  "bin": "src/app.js",
+  "license": "AGPL-3.0-or-later",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/app.js",
+    "simulate": "node src/app.js --simulate",
+    "cli": "node src/cli.js",
+    "test": "node --test test/*.test.js",
+    "build:win": "node build/build-win.js"
+  },
+  "pkg": {
+    "assets": [
+      "ui/**/*",
+      "assets/**/*"
+    ]
+  },
+  "dependencies": {
+    "buttplug": "^5.0.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6",
+    "resedit": "^2.0.0",
+    "ws": "^8.18.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Vbox29/LeagueOfButtplug.io"
+  },
+  "homepage": "https://github.com/Vbox29/LeagueOfButtplug.io"
+}
