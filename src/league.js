@@ -56,6 +56,9 @@ class LeagueWatcher extends EventEmitter {
     this.lastEventId = -1;
     this.lastHealth = null;
     this.lastMaxHealth = null;
+    this.lastResource = null;
+    this.lastResourceMax = null;
+    this.lastGold = null;
     this.me = null; // { names:Set, team }
     this.players = []; // [{ names:Set, team }]
     this.championName = '';
@@ -127,6 +130,29 @@ class LeagueWatcher extends EventEmitter {
       this.lastHealth = hp;
       this.lastMaxHealth = maxHp;
       this.emit('health', { hp, maxHp, fraction: hp / maxHp });
+    }
+
+    // --- Casting a spell, from mana or energy going down ---
+    // (Rage, fury, heat and similar bars rise and decay on their own, so they're ignored.)
+    const res = Number(stats.resourceValue);
+    const resMax = Number(stats.resourceMax);
+    const resType = String(stats.resourceType || '').toUpperCase();
+    if (['MANA', 'ENERGY'].includes(resType) && Number.isFinite(res) && Number.isFinite(resMax) && resMax > 0) {
+      const spent = this.lastResource === null ? 0 : this.lastResource - res;
+      if (spent > 0 && resMax >= this.lastResourceMax && spent / resMax >= 0.015) {
+        this.emit('game', { type: 'spellCast', fraction: spent / resMax });
+      }
+      this.lastResource = res;
+      this.lastResourceMax = resMax;
+    }
+
+    // --- Earning gold (last hits, plates, kills); passive income is only a few gold per poll ---
+    const gold = Number(ap.currentGold);
+    if (Number.isFinite(gold)) {
+      if (this.lastGold !== null && gold - this.lastGold >= 10) {
+        this.emit('game', { type: 'gold', amount: gold - this.lastGold });
+      }
+      this.lastGold = gold;
     }
 
     // --- Discrete events ---

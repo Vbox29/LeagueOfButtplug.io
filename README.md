@@ -19,6 +19,8 @@ rotate or oscillate), not just Lovense. The layout is inspired by
   - `silence` turns the toy off for the duration.
 - Triggers stack on top of a **base intensity** and never go above the **max intensity**.
 - **Taking damage** fires a trigger sized to how much HP you lost.
+- **Casting a spell** fires when your mana or energy drops. **Earning gold** fires on last hits, plates and kills.
+  Riot's feed doesn't report damage you deal or spell shields, so these are the closest reliable signals.
 - **Low health heartbeat** plays a double-beat on top of everything while your HP is under a threshold.
 - **Intiface Central** drives your toy over Bluetooth.
 
@@ -37,7 +39,9 @@ The menu bar works like this:
 - **Start** and **Stop** turn reactions on and off. Stop also stops the toy immediately.
 - **Extras** has **Simulation mode**, which sends random fake game events so you can try it without League.
   `Simulate.bat` opens the app in that mode.
-- **Settings** has base and max intensity, which motions to use, and the Intiface address.
+- **Settings** has base and max intensity, which motions to use (vibrate, rotate, oscillate, suction),
+  and the Intiface address. Suction drives toys that Intiface lists with a Constrict or Inflate control,
+  updated at most twice a second because pumps are slow.
 
 Settings are saved in `%APPDATA%\League Of Buttplug\config.json`, next to a `log.txt` for troubleshooting.
 Closing the app always stops your toys first.

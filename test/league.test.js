@@ -69,3 +69,25 @@ test('maps kills, deaths, assists and team objectives to the right player', () =
   w.handleData(snapshot({ events: [{ EventID: 13, EventName: 'GameEnd', Result: 'Win' }] }));
   assert.equal(got.length, 10);
 });
+
+test('detects spell casts from mana drops and gold from last hits', () => {
+  const { w, got } = watch();
+  const snap = (mana, gold, resMax = 500, type = 'MANA') => {
+    const s = snapshot();
+    Object.assign(s.activePlayer.championStats, { resourceValue: mana, resourceMax: resMax, resourceType: type });
+    s.activePlayer.currentGold = gold;
+    return s;
+  };
+  w.handleData(snap(500, 500));
+  w.handleData(snap(440, 501)); // cast a 60 mana spell, passive gold
+  w.handleData(snap(441, 522)); // regen, last hit for 21
+  w.handleData(snap(400, 100, 400)); // bought an item that lowered max mana: no cast, no gold
+  w.handleData(snap(398, 101, 400)); // tiny drop under 1.5%: ignored
+  assert.deepEqual(got.map((e) => e.type), ['spellCast', 'gold']);
+  assert.equal(got[1].amount, 21);
+
+  const fury = watch();
+  fury.w.handleData(snap(100, 0, 100, 'FURY'));
+  fury.w.handleData(snap(20, 0, 100, 'FURY'));
+  assert.equal(fury.got.length, 0, 'fury decay is not a cast');
+});

@@ -15,7 +15,12 @@ const OUTPUTS = [
   { type: OutputType.Vibrate, make: (p) => DeviceOutput.Vibrate.percent(p), cfgKey: 'useVibrate' },
   { type: OutputType.Rotate, make: (p) => DeviceOutput.Rotate.percent(p), cfgKey: 'useRotate' },
   { type: OutputType.Oscillate, make: (p) => DeviceOutput.Oscillate.percent(p), cfgKey: 'useOscillate' },
+  // Suction: Buttplug exposes air pumps and suction as Constrict or Inflate. Pumps are slow,
+  // so these are updated at most twice a second.
+  { type: OutputType.Constrict, make: (p) => DeviceOutput.Constrict.percent(p), cfgKey: 'useSuction', slow: true },
+  { type: OutputType.Inflate, make: (p) => DeviceOutput.Inflate.percent(p), cfgKey: 'useSuction', slow: true },
 ];
+const SLOW_MS = 500;
 
 class ToyManager extends EventEmitter {
   constructor(getConfig) {
@@ -24,6 +29,7 @@ class ToyManager extends EventEmitter {
     this.client = null;
     this.connected = false;
     this.lastSent = new Map(); // device index -> last level
+    this.lastSlow = new Map(); // 'index:type' -> { level, at } for suction
     this.sending = false;
     this.pending = null;
     this.retryTimer = null;
@@ -44,7 +50,7 @@ class ToyManager extends EventEmitter {
     return this.devices().map((d) => ({
       index: d.index,
       name: d.displayName || d.name,
-      outputs: OUTPUTS.filter((o) => d.hasOutput(o.type)).map((o) => o.type),
+      outputs: [...new Set(OUTPUTS.filter((o) => d.hasOutput(o.type)).map((o) => (o.slow ? 'Suction' : o.type)))],
       level: this.lastSent.get(d.index) ?? 0,
     }));
   }
@@ -125,16 +131,26 @@ class ToyManager extends EventEmitter {
     if (!this.client?.connected) return;
     const cfg = this.getConfig();
     const jobs = [];
+    const send = (d, o) =>
+      jobs.push(d.runOutput(o.make(level)).catch((e) => console.warn(`[toys] ${d.name}: ${o.type} failed: ${e?.message || e}`)));
+    const now = Date.now();
     for (const d of this.usableDevices()) {
+      const outputs = OUTPUTS.filter((o) => cfg[o.cfgKey] && d.hasOutput(o.type));
+      // Fast motions: skip tiny changes, but always send an exact zero so toys actually stop.
       const prev = this.lastSent.get(d.index);
-      // Skip tiny changes, but always send an exact zero so toys actually stop.
-      if (prev !== undefined && Math.abs(prev - level) < 0.01 && !(level === 0 && prev !== 0)) continue;
-      this.lastSent.set(d.index, level);
-      for (const o of OUTPUTS) {
-        if (!cfg[o.cfgKey] || !d.hasOutput(o.type)) continue;
-        jobs.push(
-          d.runOutput(o.make(level)).catch((e) => console.warn(`[toys] ${d.name}: ${o.type} failed: ${e?.message || e}`))
-        );
+      if (!(prev !== undefined && Math.abs(prev - level) < 0.01 && !(level === 0 && prev !== 0))) {
+        this.lastSent.set(d.index, level);
+        for (const o of outputs) if (!o.slow) send(d, o);
+      }
+      // Slow motions (suction): rate-limited, and they catch up once the limit passes.
+      for (const o of outputs) {
+        if (!o.slow) continue;
+        const key = `${d.index}:${o.type}`;
+        const last = this.lastSlow.get(key);
+        if (last && Math.abs(last.level - level) < 0.01) continue;
+        if (last && now - last.at < SLOW_MS && level !== 0) continue;
+        this.lastSlow.set(key, { level, at: now });
+        send(d, o);
       }
     }
     await Promise.all(jobs);
@@ -143,6 +159,7 @@ class ToyManager extends EventEmitter {
   async stopAll() {
     this.pending = null;
     this.lastSent.clear();
+    this.lastSlow.clear();
     if (this.client?.connected) await this.client.stopAllDevices().catch(() => {});
   }
 

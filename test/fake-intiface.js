@@ -4,7 +4,7 @@
 // A tiny fake Intiface Central (Buttplug spec v4 server) for tests.
 const { WebSocketServer } = require('ws');
 
-function startFakeIntiface(port = 0) {
+function startFakeIntiface(port = 0, { suction = false } = {}) {
   const outputs = []; // every OutputCmd received
   const stops = [];
   const device = {
@@ -13,6 +13,7 @@ function startFakeIntiface(port = 0) {
     DeviceMessageTimingGap: 0,
     DeviceFeatures: {
       0: { FeatureIndex: 0, FeatureDescriptor: 'Motor', Output: { Vibrate: { Value: [0, 20] } }, Input: {} },
+      ...(suction ? { 2: { FeatureIndex: 2, FeatureDescriptor: 'Suction', Output: { Constrict: { Value: [0, 5] } }, Input: {} } } : {}),
       1: { FeatureIndex: 1, FeatureDescriptor: 'Battery', Output: {}, Input: { Battery: { Value: [0, 100], Command: ['Read'] } } },
     },
   };

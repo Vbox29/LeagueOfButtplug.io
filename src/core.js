@@ -12,6 +12,8 @@ const { LeagueWatcher } = require('./league');
 
 const TRIGGERS = {
   damage: 'Taking damage',
+  spellCast: 'Casting a spell (mana/energy)',
+  gold: 'Earning gold (last hits, plates)',
   kill: 'Kill',
   assist: 'Assist',
   death: 'Death',
@@ -121,7 +123,8 @@ class LeagueOfButtplug extends EventEmitter {
     if (!e || (!e.enabled && !test)) return;
     const amount = ev.type === 'multikill' ? e.amount * Math.max(1, (ev.streak || 2) - 1) : e.amount;
     this.engine.trigger({ amount, durationMs: e.durationMs, pattern: e.pattern, reason: ev.type });
-    this.log(`${test ? 'Test: ' : ''}${TRIGGERS[ev.type]}${ev.streak ? ` x${ev.streak}` : ''}`);
+    // Spells and gold fire constantly, so keep them out of the event log.
+    if (!['spellCast', 'gold'].includes(ev.type) || test) this.log(`${test ? 'Test: ' : ''}${TRIGGERS[ev.type]}${ev.streak ? ` x${ev.streak}` : ''}`);
   }
 
   test(type) {
@@ -139,7 +142,7 @@ class LeagueOfButtplug extends EventEmitter {
 
   startSimulation() {
     this.engine.active = true;
-    const types = ['damage', 'damage', 'damage', 'kill', 'assist', 'death', 'teamTurret'];
+    const types = ['damage', 'damage', 'damage', 'spellCast', 'spellCast', 'gold', 'gold', 'kill', 'assist', 'death', 'teamTurret'];
     clearInterval(this.simTimer);
     this.simTimer = setInterval(() => {
       const type = types[Math.floor(Math.random() * types.length)];

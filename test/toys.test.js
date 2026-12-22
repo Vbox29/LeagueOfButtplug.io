@@ -43,3 +43,34 @@ test('retries quietly when Intiface is not running', async () => {
   assert.equal(toys.connected, false);
   await toys.shutdown();
 });
+
+test('drives suction (Constrict) too, rate-limited, and stops it', async () => {
+  const fake = await startFakeIntiface(0, { suction: true });
+  const cfg = { ...DEFAULTS, intifaceUrl: fake.url };
+  const toys = new ToyManager(() => cfg);
+  await toys.connect();
+  await wait(100);
+  assert.deepEqual(toys.describeDevices()[0].outputs, ['Vibrate', 'Suction']);
+  const suction = () => fake.outputs.filter((o) => o.Command.Constrict);
+  toys.setLevel(1);
+  await wait(50);
+  assert.equal(suction().at(-1).Command.Constrict.Value, 5);
+  toys.setLevel(0.6); // within 500 ms: vibrate updates, suction waits
+  await wait(50);
+  assert.equal(suction().length, 1);
+  await wait(500);
+  toys.setLevel(0.6); // limit passed: suction catches up
+  await wait(50);
+  assert.equal(suction().at(-1).Command.Constrict.Value, 3);
+  toys.setLevel(0); // zero is never delayed
+  await wait(50);
+  assert.equal(suction().at(-1).Command.Constrict.Value, 0);
+  cfg.useSuction = false;
+  toys.setLevel(0.9);
+  await wait(600);
+  toys.setLevel(0.95);
+  await wait(50);
+  assert.equal(suction().at(-1).Command.Constrict.Value, 0, 'suction off in settings');
+  await toys.shutdown();
+  await fake.close();
+});

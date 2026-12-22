@@ -17,6 +17,7 @@ const DEFAULTS = {
   useVibrate: true,
   useRotate: true,
   useOscillate: true,
+  useSuction: true, // Constrict / Inflate outputs (suction, air pumps)
 
   // Taking damage: strength = scale * (share of max HP lost). Losing 25% HP at 2.0 = 50%.
   damage: { enabled: true, scale: 2.0, minFraction: 0.01, durationMs: 1500, pattern: 'fade' },
@@ -35,6 +36,8 @@ const DEFAULTS = {
     teamDragon: { enabled: true, amount: 0.3, durationMs: 3000, pattern: 'fade' },
     teamBaron: { enabled: true, amount: 0.5, durationMs: 6000, pattern: 'wave' },
     teamTurret: { enabled: true, amount: 0.25, durationMs: 2000, pattern: 'fade' },
+    spellCast: { enabled: true, amount: 0.25, durationMs: 600, pattern: 'fade' },
+    gold: { enabled: true, amount: 0.15, durationMs: 500, pattern: 'fade' },
     victory: { enabled: true, amount: 1.0, durationMs: 10000, pattern: 'wave' },
     defeat: { enabled: false, amount: 0.5, durationMs: 3000, pattern: 'silence' },
   },

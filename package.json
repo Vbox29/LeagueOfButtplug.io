@@ -1,7 +1,7 @@
 {
   "name": "league-of-buttplug",
   "productName": "League Of Buttplug",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "description": "Makes any Buttplug.io / Intiface Central toy react to League of Legends.",
   "main": "src/app.js",
   "bin": "src/app.js",
