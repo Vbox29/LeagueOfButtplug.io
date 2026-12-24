@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buttplug Audio Sync</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<header>
+  <img src="icons/48.png" alt="">
+  <h1>Audio Sync</h1>
+  <span id="badge" class="badge">Stopped</span>
+</header>
+
+<section>
+  <div class="seg" role="radiogroup" aria-label="Listen to">
+    <label><input type="radio" name="source" value="tab"><span>This tab</span></label>
+    <label><input type="radio" name="source" value="computer"><span>Whole computer</span></label>
+  </div>
+  <button id="toggle" class="main">Start</button>
+  <p id="hint" class="hint"></p>
+  <p id="error" class="error" role="alert" hidden></p>
+</section>
+
+<section>
+  <canvas id="graph" height="70"></canvas>
+  <div class="legend"><span class="heard">Sound</span><span class="level">Toy <b id="levelNum">0%</b></span></div>
+</section>
+
+<section>
+  <div class="seg" role="radiogroup" aria-label="React to">
+    <label><input type="radio" name="mode" value="volume"><span>Volume</span></label>
+    <label><input type="radio" name="mode" value="bass"><span>Bass</span></label>
+    <label><input type="radio" name="mode" value="beat"><span>Beats</span></label>
+  </div>
+  <label class="field"><span>Max intensity</span><input type="range" data-k="maxIntensity" min="0.05" max="1" step="0.05"><output></output></label>
+  <label class="field"><span>Sensitivity</span><input type="range" data-k="sensitivity" min="0.25" max="3" step="0.05"><output></output></label>
+  <label class="field"><span>Smoothness</span><input type="range" data-k="releaseMs" min="50" max="1500" step="50"><output></output></label>
+</section>
+
+<section>
+  <div class="toyhead"><span id="toyStatus"></span><button id="connect" class="small"></button></div>
+  <ul id="toys"></ul>
+  <div class="row" id="toyButtons"><button id="scan" class="small">Scan for toys</button><button id="test" class="small">Test buzz</button></div>
+</section>
+
+<section>
+  <div class="toyhead"><span>Funscript</span><button id="record" class="small"></button></div>
+  <p id="recordHint" class="hint"></p>
+  <div class="row"><button id="openRecording" class="small" hidden></button><button id="openFiles" class="small">Make from video files</button></div>
+</section>
+
+<details>
+  <summary>More settings</summary>
+  <label class="field"><span>Ignore quiet sounds</span><input type="range" data-k="gate" min="0" max="0.1" step="0.005"><output></output></label>
+  <label class="check"><input type="checkbox" data-k="autoLevel"> Adapt to quiet and loud videos</label>
+  <div class="checks">
+    <label class="check"><input type="checkbox" data-k="useVibrate"> Vibrate</label>
+    <label class="check"><input type="checkbox" data-k="useRotate"> Rotate</label>
+    <label class="check"><input type="checkbox" data-k="useOscillate"> Oscillate</label>
+    <label class="check"><input type="checkbox" data-k="useSuction"> Suction</label>
+  </div>
+  <label class="url"><span>Server address</span><input type="text" id="url" spellcheck="false"></label>
+  <div class="row"><button class="small" data-url="ws://127.0.0.1:12345">Intiface Central</button><button class="small" data-url="ws://127.0.0.1:12359">VibeConnect</button></div>
+</details>
+<script type="module" src="popup.js"></script>
+</body>
+</html>
