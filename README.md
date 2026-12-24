@@ -69,6 +69,11 @@ npm run build:win    # builds dist/League Of Buttplug/League Of Buttplug.exe (an
   Spectating and replays don't count.
 - **Windows SmartScreen warning.** The app isn't code-signed. Click "More info", then "Run anyway".
 
+## Chrome extension
+
+[`extension/`](extension/) holds **Buttplug Audio Sync**, a separate Chrome extension that makes a toy follow the
+sound of a tab or your computer, and makes funscripts from videos. See its [README](extension/README.md).
+
 ## Project layout
 
 ```
@@ -81,6 +86,7 @@ src/intensity.js   triggers, patterns, heartbeat, base and max
 src/toys.js        Buttplug client (buttplug npm v5, Intiface Central 3.x)
 src/config.js      defaults and config.json
 src/cli.js         console-only version
+extension/         Chrome extension (no build step)
 build/build-win.js Windows build: esbuild + Node single-executable + icon + UPX
 test/              node:test unit tests and a fake Intiface server
 ```
